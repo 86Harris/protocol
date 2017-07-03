@@ -315,9 +315,10 @@
           "type": "event"
         }
       },
-      "updated_at": 1497386328849
+      "updated_at": 1499107188917,
+      "address": "0xa8e96e96a3d222df5fa95864e6837d354e195c1a"
     }
   },
   "schema_version": "0.0.5",
-  "updated_at": 1497386328849
+  "updated_at": 1499107188917
 }
