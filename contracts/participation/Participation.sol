@@ -21,7 +21,6 @@ contract Participation is ParticipationInterface, DBC, Owned {
     // Function fields
     mapping (address => Information) public persona;
 
-
     // NON-CONSTANT NON-BOOLEAN METHODS
 
     function list(address x)
