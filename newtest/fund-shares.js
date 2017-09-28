@@ -1,11 +1,21 @@
 const fs = require('fs');
 const environmentConfig = require('../deployment/environment.config.js');
+const path = require('path');
 const rpc = require('../utils/rpc.js');
+const solc = require('solc');
 const Web3 = require('web3');
 
 const environment = 'development';
 const config = environmentConfig[environment];
 const web3 = new Web3(new Web3.providers.HttpProvider(`http://${config.host}:${config.port}`));
+
+// TODO: factor out into a module
+function getPlaceholderFromPath(libPath) {
+  const libContractName = path.basename(libPath);
+  let modifiedPath = libPath.replace('out', 'src');
+  modifiedPath = `${modifiedPath}.sol:${libContractName}`;
+  return modifiedPath.slice(0, 36);
+}
 
 describe('Fund shares', async () => {
   let accounts;
@@ -17,7 +27,9 @@ describe('Fund shares', async () => {
   let mlnToken;
   let opts;
   let participation;
+  let rewards;
   let riskManagement;
+  let simpleAdapter;
   let simpleMarket;
   let sphere;
   // mock data
@@ -86,8 +98,6 @@ describe('Fund shares', async () => {
     }).send(opts));
     console.log('Deployed sphere');
 
-    // deploy remaining contracts
-
     abi = JSON.parse(fs.readFileSync('out/riskmgmt/RiskMgmt.abi'));
     bytecode = fs.readFileSync('out/riskmgmt/RiskMgmt.bin');
     riskManagement = await (new web3.eth.Contract(abi).deploy({
@@ -103,6 +113,22 @@ describe('Fund shares', async () => {
       arguments: [],
     }).send(opts));
     console.log('Deployed participation');
+
+    abi = JSON.parse(fs.readFileSync('out/exchange/adapter/simpleAdapter.abi'));
+    bytecode = fs.readFileSync('out/exchange/adapter/simpleAdapter.bin');
+    simpleAdapter = await (new web3.eth.Contract(abi).deploy({
+      data: `0x${bytecode}`,
+      arguments: [],
+    }).send(opts));
+    console.log('Deployed simple adapter');
+
+    abi = JSON.parse(fs.readFileSync('out/libraries/rewards.abi'));
+    bytecode = fs.readFileSync('out/libraries/rewards.bin');
+    rewards = await (new web3.eth.Contract(abi).deploy({
+      data: `0x${bytecode}`,
+      arguments: [],
+    }).send(opts));
+    console.log('Deployed rewards library');
 
     // register assets
     await datafeed.methods.register(
@@ -125,7 +151,11 @@ describe('Fund shares', async () => {
 
     // TODO: fix out of gas error when deploying Fund
     abi = JSON.parse(fs.readFileSync('out/Fund.abi'));
-    bytecode = fs.readFileSync('out/Fund.bin');
+    bytecode = fs.readFileSync('out/Fund.bin', 'utf8');
+    const libObject = {};
+    libObject[getPlaceholderFromPath('out/libraries/rewards')] = rewards.options.address;
+    libObject[getPlaceholderFromPath('out/exchange/adapter/simpleAdapter')] = simpleAdapter.options.address;
+    bytecode = solc.linkBytecode(bytecode, libObject);
     fund = await (new web3.eth.Contract(abi).deploy({
       data: `0x${bytecode}`,
       arguments: [
@@ -141,9 +171,10 @@ describe('Fund shares', async () => {
         sphere.options.address,
       ],
     }).send(opts));
+    console.log(fund);
     console.log('Deployed fund');
  
-    participation.options.attestForIdentity(investor).send(opts);   // whitelist investor
+    participation.methods.attestForIdentity(investor).send(opts);   // whitelist investor
   });
 
   // convenience functions
