@@ -255,7 +255,7 @@ contract SimpleMarket is EventfulMarket, DSMath {
         LogTrade(quantity, offer.pay_gem, spend, offer.buy_gem);
 
         if (offers[id].pay_amt == 0) {
-          delete offers[id];
+            delete offers[id];
         }
 
         return true;
