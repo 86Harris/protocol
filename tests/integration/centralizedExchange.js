@@ -1,18 +1,16 @@
 import test from "ava";
-import Api from "@parity/api";
-import updateDatafeed, * as deployedUtils from "../../utils/lib/utils";
-import deploy from "../../utils/deploy/contracts";
+import api from "../../utils/lib/api";
+import deployEnvironment from "../../utils/deploy/contracts";
+import getAllBalances from "../../utils/lib/getAllBalances";
+import getSignatureParameters from "../../utils/lib/getSignatureParameters";
+import updatePriceFeed from "../../utils/lib/updatePriceFeed";
+import {deployContract, retrieveContract} from "../../utils/lib/contracts";
 
-const addressBook = require("../../addressBook.json");
 const BigNumber = require("bignumber.js");
 const environmentConfig = require("../../utils/config/environment.js");
-const fs = require("fs");
 
 const environment = "development";
-const addresses = addressBook[environment];
 const config = environmentConfig[environment];
-const provider = new Api.Provider.Http(`http://${config.host}:${config.port}`);
-const api = new Api(provider);
 
 // hoisted variables
 let accounts;
@@ -27,108 +25,49 @@ let centralizedExchange;
 let exchangeOwner;
 let trade1;
 let version;
-let worker;
+let deployed;
 
 // mock data
 const offeredValue = 10 ** 10;
 const wantedShares = 10 ** 10;
 
-// helper functions
-async function getAllBalances() {
-  return {
-    investor: {
-      mlnToken: Number(await mlnToken.instance.balanceOf.call({}, [investor])),
-      ethToken: Number(await ethToken.instance.balanceOf.call({}, [investor])),
-      ether: new BigNumber(await api.eth.getBalance(investor)),
-    },
-    manager: {
-      mlnToken: Number(await mlnToken.instance.balanceOf.call({}, [manager])),
-      ethToken: Number(await ethToken.instance.balanceOf.call({}, [manager])),
-      ether: new BigNumber(await api.eth.getBalance(manager)),
-    },
-    fund: {
-      mlnToken: Number(
-        await mlnToken.instance.balanceOf.call({}, [fund.address]),
-      ),
-      ethToken: Number(
-        await ethToken.instance.balanceOf.call({}, [fund.address]),
-      ),
-      ether: new BigNumber(await api.eth.getBalance(fund.address)),
-    },
-    worker: {
-      mlnToken: Number(await mlnToken.instance.balanceOf.call({}, [worker])),
-      ethToken: Number(await ethToken.instance.balanceOf.call({}, [worker])),
-      ether: new BigNumber(await api.eth.getBalance(worker)),
-    },
-    deployer: {
-      mlnToken: Number(await mlnToken.instance.balanceOf.call({}, [deployer])),
-      ethToken: Number(await ethToken.instance.balanceOf.call({}, [deployer])),
-      ether: new BigNumber(await api.eth.getBalance(deployer)),
-    },
-    exchangeOwner: {
-      mlnToken: Number(await mlnToken.instance.balanceOf.call({}, [exchangeOwner])),
-      ethToken: Number(await ethToken.instance.balanceOf.call({}, [exchangeOwner])),
-      ether: new BigNumber(await api.eth.getBalance(exchangeOwner)),
-    },
-  };
-}
-
 test.before(async () => {
-  await deploy(environment);
-  accounts = await deployedUtils.accounts;
-  [deployer, manager, investor, worker, exchangeOwner] = accounts;
-  version = await deployedUtils.version;
-  pricefeed = await deployedUtils.datafeed;
-  mlnToken = await deployedUtils.mlnToken;
-  ethToken = await deployedUtils.ethToken;
-  const abi = JSON.parse(
-    fs.readFileSync("out/exchange/thirdparty/CentralizedExchangeInterface.abi"),
+  deployed = await deployEnvironment(environment);
+  accounts = await api.eth.accounts();
+  [deployer, manager, investor, , exchangeOwner] = accounts;
+  version = await deployed.Version;
+  pricefeed = await deployed.PriceFeed;
+  mlnToken = await deployed.MlnToken;
+  ethToken = await deployed.EthToken;
+  centralizedExchange = await deployContract(
+    "exchange/thirdparty/CentralizedExchangeInterface",
+    {from: deployer}
   );
-  const bytecode = `0x${fs.readFileSync(
-    "out/exchange/thirdparty/CentralizedExchangeInterface.bin",
-  )}`;
-  centralizedExchange = await api.newContract(abi).deploy(
-    {
-      from: deployer,
-      data: bytecode,
-      gas: config.gas,
-      gasPrice: config.gasPrice,
-    },
-    [],
-  );
-  centralizedExchange = api.newContract(abi, centralizedExchange);
-  const hash =
-    "0x47173285a8d7341e5e972fc677286384f802f8ef42a5ec5f03bbfa254cb01fad";
-  let sig = await api.eth.sign(manager, hash);
-  sig = sig.substr(2, sig.length);
-  const r = `0x${sig.substr(0, 64)}`;
-  const s = `0x${sig.substr(64, 64)}`;
-  const v = parseFloat(sig.substr(128, 2)) + 27;
+  const [r, s, v] = await getSignatureParameters(manager);
   await version.instance.setupFund.postTransaction(
     { from: manager, gas: config.gas, gasPrice: config.gasPrice },
     [
-      "Suisse Fund", // name
-      addresses.MlnToken, // base asset
-      config.protocol.fund.managementReward,
-      config.protocol.fund.performanceReward,
-      addresses.NoCompliance,
-      addresses.RMMakeOrders,
-      addresses.PriceFeed,
+      "Suisse Fund",
+      deployed.MlnToken.address, // base asset
+      config.protocol.fund.managementFee,
+      config.protocol.fund.performanceFee,
+      deployed.NoCompliance.address,
+      deployed.RMMakeOrders.address,
+      deployed.PriceFeed.address,
       [centralizedExchange.address],
-      [addresses.centralizedAdapter],
+      [deployed.CentralizedAdapter.address],
       v,
       r,
       s,
     ],
   );
   const fundAddress = await version.instance.managerToFunds.call({}, [manager]);
-  const fundAbi = JSON.parse(fs.readFileSync("out/Fund.abi"));
-  fund = await api.newContract(fundAbi, fundAddress);
+  fund = await retrieveContract("Fund", fundAddress);
 });
 
 test.beforeEach(async () => {
 
-  await updateDatafeed();
+  await updatePriceFeed(deployed);
 
   const [, referencePrice] = await pricefeed.instance.getReferencePrice.call(
     {},
@@ -154,25 +93,25 @@ test.serial("transfer ownership of exchange from deployer to new owner", async t
 
 const initialTokenAmount = new BigNumber(10 ** 15);
 test.serial("investor receives initial mlnToken for testing", async t => {
-  const pre = await getAllBalances();
+  const pre = await getAllBalances(deployed, accounts, fund);
   await mlnToken.instance.transfer.postTransaction(
     { from: deployer, gasPrice: config.gasPrice },
     [investor, initialTokenAmount, ""],
   );
-  const post = await getAllBalances();
+  const post = await getAllBalances(deployed, accounts, fund);
 
   t.deepEqual(
-    post.investor.mlnToken,
-    new BigNumber(pre.investor.mlnToken).add(initialTokenAmount).toNumber(),
+    post.investor.MlnToken,
+    new BigNumber(pre.investor.MlnToken).add(initialTokenAmount).toNumber(),
   );
 
-  t.deepEqual(post.investor.ethToken, pre.investor.ethToken);
+  t.deepEqual(post.investor.EthToken, pre.investor.EthToken);
   t.deepEqual(post.investor.ether, pre.investor.ether);
-  t.deepEqual(post.manager.ethToken, pre.manager.ethToken);
-  t.deepEqual(post.manager.mlnToken, pre.manager.mlnToken);
+  t.deepEqual(post.manager.EthToken, pre.manager.EthToken);
+  t.deepEqual(post.manager.MlnToken, pre.manager.MlnToken);
   t.deepEqual(post.investor.ether, pre.investor.ether);
-  t.deepEqual(post.fund.mlnToken, pre.fund.mlnToken);
-  t.deepEqual(post.fund.ethToken, pre.fund.ethToken);
+  t.deepEqual(post.fund.MlnToken, pre.fund.MlnToken);
+  t.deepEqual(post.fund.EthToken, pre.fund.EthToken);
   t.deepEqual(post.fund.ether, pre.fund.ether);
 });
 
@@ -183,7 +122,7 @@ test.serial(
       { from: deployer, gasPrice: config.gasPrice },
       [investor, 10 ** 14, ""],
     );
-    const pre = await getAllBalances();
+    const pre = await getAllBalances(deployed, accounts, fund);
     await mlnToken.instance.approve.postTransaction(
       { from: investor, gasPrice: config.gasPrice, gas: config.gas },
       [fund.address, offeredValue],
@@ -192,65 +131,63 @@ test.serial(
       { from: investor, gas: config.gas, gasPrice: config.gasPrice },
       [offeredValue, wantedShares, false],
     );
-    await updateDatafeed();
-    await updateDatafeed();
+    await updatePriceFeed(deployed);
+    await updatePriceFeed(deployed);
     const requestId = await fund.instance.getLastRequestId.call({}, []);
     await fund.instance.executeRequest.postTransaction(
       { from: investor, gas: config.gas, gasPrice: config.gasPrice },
       [requestId],
     );
-    const post = await getAllBalances();
+    const post = await getAllBalances(deployed, accounts, fund);
 
-    t.deepEqual(post.worker.mlnToken, pre.worker.mlnToken);
-    t.deepEqual(post.worker.ethToken, pre.worker.ethToken);
+    t.deepEqual(post.worker.MlnToken, pre.worker.MlnToken);
+    t.deepEqual(post.worker.EthToken, pre.worker.EthToken);
     t.deepEqual(
-      post.investor.mlnToken,
-      pre.investor.mlnToken - offeredValue,
+      post.investor.MlnToken,
+      pre.investor.MlnToken - offeredValue,
     );
-    t.deepEqual(post.investor.ethToken, pre.investor.ethToken);
-    t.deepEqual(post.manager.ethToken, pre.manager.ethToken);
-    t.deepEqual(post.manager.mlnToken, pre.manager.mlnToken);
+    t.deepEqual(post.investor.EthToken, pre.investor.EthToken);
+    t.deepEqual(post.manager.EthToken, pre.manager.EthToken);
+    t.deepEqual(post.manager.MlnToken, pre.manager.MlnToken);
     t.deepEqual(post.manager.ether, pre.manager.ether);
-    t.deepEqual(post.fund.mlnToken, pre.fund.mlnToken + offeredValue);
-    t.deepEqual(post.fund.ethToken, pre.fund.ethToken);
+    t.deepEqual(post.fund.MlnToken, pre.fund.MlnToken + offeredValue);
+    t.deepEqual(post.fund.EthToken, pre.fund.EthToken);
     t.deepEqual(post.fund.ether, pre.fund.ether);
   },
 );
 
-test.serial("Manager makes an order through centralized exchange adapter",
-  async t => {
-    const pre = await getAllBalances();
-    await updateDatafeed();
-    await fund.instance.makeOrder.postTransaction(
-      { from: manager, gas: config.gas, gasPrice: config.gasPrice },
-      [
-        0,
-        mlnToken.address,
-        ethToken.address,
-        trade1.sellQuantity,
-        trade1.buyQuantity,
-      ],
-    );
-    const post = await getAllBalances();
-    const heldinExchange = await fund.instance.quantityHeldInCustodyOfExchange.call({}, [mlnToken.address]);
+test.serial("Manager makes an order through centralized exchange adapter", async t => {
+  const pre = await getAllBalances(deployed, accounts, fund);
+  await updatePriceFeed(deployed);
+  await fund.instance.makeOrder.postTransaction(
+    { from: manager, gas: config.gas, gasPrice: config.gasPrice },
+    [
+      0,
+      mlnToken.address,
+      ethToken.address,
+      trade1.sellQuantity,
+      trade1.buyQuantity,
+    ],
+  );  
+  const post = await getAllBalances(deployed, accounts, fund);
+  const heldinExchange = await fund.instance.quantityHeldInCustodyOfExchange.call({}, [mlnToken.address]);
 
-    t.is(Number(heldinExchange), trade1.sellQuantity);
-    t.deepEqual(post.exchangeOwner.mlnToken, pre.exchangeOwner.mlnToken  + trade1.sellQuantity);
-    t.deepEqual(post.exchangeOwner.ethToken, pre.exchangeOwner.ethToken);
-    t.deepEqual(post.investor.mlnToken, pre.investor.mlnToken);
-    t.deepEqual(post.investor.ethToken, pre.investor.ethToken);
-    t.deepEqual(post.investor.ether, pre.investor.ether);
-    t.deepEqual(post.manager.ethToken, pre.manager.ethToken);
-    t.deepEqual(post.manager.mlnToken, pre.manager.mlnToken);
-    t.deepEqual(post.fund.mlnToken, pre.fund.mlnToken - trade1.sellQuantity);
-    t.deepEqual(post.fund.ethToken, pre.fund.ethToken);
-    t.deepEqual(post.fund.ether, pre.fund.ether);
-  },
-);
+  t.is(Number(heldinExchange), trade1.sellQuantity);
+  t.deepEqual(post.exchangeOwner.MlnToken, pre.exchangeOwner.MlnToken  + trade1.sellQuantity);
+  t.deepEqual(post.exchangeOwner.EthToken, pre.exchangeOwner.EthToken);
+  t.deepEqual(post.investor.MlnToken, pre.investor.MlnToken);
+  t.deepEqual(post.investor.EthToken, pre.investor.EthToken);
+  t.deepEqual(post.investor.ether, pre.investor.ether);
+  t.deepEqual(post.manager.EthToken, pre.manager.EthToken);
+  t.deepEqual(post.manager.MlnToken, pre.manager.MlnToken);
+  t.deepEqual(post.fund.MlnToken, pre.fund.MlnToken - trade1.sellQuantity);
+  t.deepEqual(post.fund.EthToken, pre.fund.EthToken);
+  t.deepEqual(post.fund.ether, pre.fund.ether);
+});
 
 test.serial("Manager settles an order on the exchange interface",
   async t => {
-    const pre = await getAllBalances();
+    const pre = await getAllBalances(deployed, accounts, fund);
     const orderId = await centralizedExchange.instance.getLastOrderId.call({}, []);
     await ethToken.instance.approve.postTransaction(
       { from: deployer, gasPrice: config.gasPrice, gas: config.gas },
@@ -263,26 +200,26 @@ test.serial("Manager settles an order on the exchange interface",
         trade1.buyQuantity
       ],
     );
-    const post = await getAllBalances();
+    const post = await getAllBalances(deployed, accounts, fund);
     const heldinExchange = await fund.instance.quantityHeldInCustodyOfExchange.call({}, [mlnToken.address]);
 
     t.is(Number(heldinExchange), 0);
-    t.deepEqual(post.deployer.ethToken, pre.deployer.ethToken - trade1.buyQuantity);
-    t.deepEqual(post.fund.ethToken, pre.fund.ethToken + trade1.buyQuantity);
-    t.deepEqual(post.exchangeOwner.mlnToken, pre.exchangeOwner.mlnToken);
-    t.deepEqual(post.investor.mlnToken, pre.investor.mlnToken);
-    t.deepEqual(post.investor.ethToken, pre.investor.ethToken);
+    t.deepEqual(post.deployer.EthToken, pre.deployer.EthToken - trade1.buyQuantity);
+    t.deepEqual(post.fund.EthToken, pre.fund.EthToken + trade1.buyQuantity);
+    t.deepEqual(post.exchangeOwner.MlnToken, pre.exchangeOwner.MlnToken);
+    t.deepEqual(post.investor.MlnToken, pre.investor.MlnToken);
+    t.deepEqual(post.investor.EthToken, pre.investor.EthToken);
     t.deepEqual(post.investor.ether, pre.investor.ether);
-    t.deepEqual(post.manager.ethToken, pre.manager.ethToken);
-    t.deepEqual(post.manager.mlnToken, pre.manager.mlnToken);
-    t.deepEqual(post.fund.mlnToken, pre.fund.mlnToken);
+    t.deepEqual(post.manager.EthToken, pre.manager.EthToken);
+    t.deepEqual(post.manager.MlnToken, pre.manager.MlnToken);
+    t.deepEqual(post.fund.MlnToken, pre.fund.MlnToken);
     t.deepEqual(post.fund.ether, pre.fund.ether);
   },
 );
 
 test.serial("Manager cancels an order from the fund",
   async t => {
-    await updateDatafeed();
+    await updatePriceFeed(deployed);
     await fund.instance.makeOrder.postTransaction(
       { from: manager, gas: config.gas, gasPrice: config.gasPrice },
       [
@@ -293,7 +230,7 @@ test.serial("Manager cancels an order from the fund",
         trade1.buyQuantity,
       ],
     );
-    const pre = await getAllBalances();
+    const pre = await getAllBalances(deployed, accounts, fund);
     const orderId = await fund.instance.getLastOrderId.call({}, []);
     await mlnToken.instance.transfer.postTransaction(
       { from: exchangeOwner, gasPrice: config.gasPrice, gas: config.gas },
@@ -314,17 +251,17 @@ test.serial("Manager cancels an order from the fund",
         orderId
       ],
     );
-    const post = await getAllBalances();
+    const post = await getAllBalances(deployed, accounts, fund);
     const heldInExchange = await fund.instance.quantityHeldInCustodyOfExchange.call({}, [mlnToken.address]);
 
     t.is(Number(heldInExchange), 0);
-    t.deepEqual(post.fund.mlnToken, pre.fund.mlnToken + trade1.sellQuantity);
-    t.deepEqual(post.exchangeOwner.mlnToken, pre.exchangeOwner.mlnToken - trade1.sellQuantity);
-    t.deepEqual(post.investor.mlnToken, pre.investor.mlnToken);
-    t.deepEqual(post.investor.ethToken, pre.investor.ethToken);
+    t.deepEqual(post.fund.MlnToken, pre.fund.MlnToken + trade1.sellQuantity);
+    t.deepEqual(post.exchangeOwner.MlnToken, pre.exchangeOwner.MlnToken - trade1.sellQuantity);
+    t.deepEqual(post.investor.MlnToken, pre.investor.MlnToken);
+    t.deepEqual(post.investor.EthToken, pre.investor.EthToken);
     t.deepEqual(post.investor.ether, pre.investor.ether);
-    t.deepEqual(post.manager.ethToken, pre.manager.ethToken);
-    t.deepEqual(post.manager.mlnToken, pre.manager.mlnToken);
+    t.deepEqual(post.manager.EthToken, pre.manager.EthToken);
+    t.deepEqual(post.manager.MlnToken, pre.manager.MlnToken);
     t.deepEqual(post.fund.ether, pre.fund.ether);
   },
 );
