@@ -225,8 +225,7 @@ exchangeIndexes.forEach(i => {
       0,
     );
     let sharePrice = await fund.instance.calcValuePerShare.call({}, [
-      gav,
-      totalSupply.add(feesShareQuantity),
+      gav, totalSupply.add(feesShareQuantity)
     ]);
     if (sharePrice.toNumber() === 0) {
       sharePrice = new BigNumber(10 ** 18);
@@ -237,6 +236,7 @@ exchangeIndexes.forEach(i => {
 
     t.deepEqual(post.worker.EthToken, pre.worker.EthToken);
     t.deepEqual(post.investor.EthToken, pre.investor.EthToken);
+    t.deepEqual(post.investor.MlnToken, pre.investor.MlnToken.minus(estimatedMlnSpent));
     t.deepEqual(
       post.investor.ether,
       pre.investor.ether.minus(investorGasTotal.times(gasPrice)),
