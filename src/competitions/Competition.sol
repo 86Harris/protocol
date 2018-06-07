@@ -53,7 +53,6 @@ contract Competition is CompetitionInterface, DSMath, DBC, Owned {
     ERC20Interface public MELON_CONTRACT; // Melon as ERC20 contract
     address public CHF_ASSET; // Adresss of CHF asset based on the Canonical Registrar
     address public COMPETITION_VERSION; // Version contract address
-    bool public deployedOnMainnet;  // is this contract on the mainnet (constructor param)
 
     // Methods fields
     Registrant[] public registrants; // List of all registrants, can be externally accessed
@@ -172,8 +171,7 @@ contract Competition is CompetitionInterface, DSMath, DBC, Owned {
         uint ofEndTime,
         uint ofPayoutRate,
         uint ofTotalMaxBuyin,
-        uint ofMaxRegistrants,
-        bool isMainnet
+        uint ofMaxRegistrants
     ) {
         MELON_ASSET = ofMelonAsset;
         MELON_CONTRACT = ERC20Interface(MELON_ASSET);
@@ -185,7 +183,6 @@ contract Competition is CompetitionInterface, DSMath, DBC, Owned {
         payoutRate = ofPayoutRate;
         totalMaxBuyin = ofTotalMaxBuyin;
         maxRegistrants = ofMaxRegistrants;
-        deployedOnMainnet = isMainnet;
     }
 
     /// @notice Register to take part in the competition
@@ -204,9 +201,7 @@ contract Competition is CompetitionInterface, DSMath, DBC, Owned {
         pre_cond(isCompetitionActive() && !Version(COMPETITION_VERSION).isShutDown())
         pre_cond(termsAndConditionsAreSigned(msg.sender, v, r, s) && isWhitelisted(msg.sender))
     {
-        if (deployedOnMainnet) {
-            require(registeredFundToRegistrants[fund] == address(0) && registrantToRegistrantIds[msg.sender].exists == false);
-        }
+        require(registeredFundToRegistrants[fund] == address(0) && registrantToRegistrantIds[msg.sender].exists == false);
         require(add(currentTotalBuyin, msg.value) <= totalMaxBuyin && registrants.length < maxRegistrants);
         require(getCHFValue(msg.value) <= whitelistantToMaxBuyin[msg.sender]);
         require(Version(COMPETITION_VERSION).getFundByManager(msg.sender) == fund);
@@ -257,9 +252,7 @@ contract Competition is CompetitionInterface, DSMath, DBC, Owned {
     function claimReward()
         pre_cond(getRegistrantFund(msg.sender) != address(0))
     {
-        if (deployedOnMainnet) {
-            require(block.timestamp >= endTime || Version(COMPETITION_VERSION).isShutDown());
-        }
+        require(block.timestamp >= endTime || Version(COMPETITION_VERSION).isShutDown());
         Registrant registrant  = registrants[getRegistrantId(msg.sender)];
         require(registrant.isRewarded == false);
         registrant.isRewarded = true;
