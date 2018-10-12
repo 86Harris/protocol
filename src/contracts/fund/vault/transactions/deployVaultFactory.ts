@@ -4,7 +4,7 @@ import { default as deployContract } from '~/utils/solidity/deploy';
 
 const deployVaultFactory = async (environment?: Environment) => {
   const address = await deployContract(
-    'fund/trading/VaultFactory.sol',
+    'fund/vault/VaultFactory.sol',
     null,
     environment,
   );
