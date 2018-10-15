@@ -1,36 +1,31 @@
-import getGlobalEnvironment from '~/utils/environment/getGlobalEnvironment';
+import prepareTransaction from '~/utils/solidity/prepareTransaction';
+import sendTransaction from '~/utils/solidity/sendTransaction';
 
 // import getContract from '../utils/getContract';
-// import ensure from '~/utils/guards/ensure';
+import ensure from '~/utils/guards/ensure';
 
-export const guards = async (contractAddress: string, params, environment) => {
+export const guards = async (contractAddress: string, environment) => {
   // TODO
 };
 
-export const prepare = async (contractAddress: string, params) => {
+export const prepare = async (contractAddress: string, environment) => {
   // const contract = getContract(contractAddress);
-  // const transaction = contract.methods.TODO(params[0], params[1]);
-  // return transaction;
+  // const transaction = contract.methods.TODO_transactionName();
+  // transaction.name = 'TODO_transactionName';
+  // const prepared = await prepareTransaction(transaction, environment);
+  // return prepared;
 };
 
-export const send = async (transaction, environment) => {
-  const receipt = await transaction.send({
-    from: environment.wallet.address,
-  });
-
-  return receipt;
-};
-
-export const validateReceipt = (receipt, params) => {
+export const validateReceipt = receipt => {
   return true;
 };
 
-const TODO = async (contractAddress: string, params, environment) => {
-  await guards(contractAddress, params, environment);
-  const transaction = await prepare(contractAddress, params);
-  const receipt = await send(transaction, environment);
-  const result = validateReceipt(receipt, params);
+const TODO_transactionName = async (contractAddress: string, environment?) => {
+  await guards(contractAddress, environment);
+  const transaction = await prepare(contractAddress, environment);
+  const receipt = await sendTransaction(transaction, environment);
+  const result = validateReceipt(receipt);
   return result;
 };
 
-export default TODO;
+export default TODO_transactionName;
