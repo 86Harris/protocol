@@ -16,7 +16,7 @@ const guard = async ({ howMuch, from, to }, environment) => {
   ensure(isAddress(to), `To is not an address. Got: ${to}`, to);
   ensure(
     isAddress(howMuch.token.address),
-    `Transfer token needs to have an address. Got: ${howMuch.token.address}`,
+    `Token needs to have an address. Got: ${howMuch.token.address}`,
   );
 };
 
