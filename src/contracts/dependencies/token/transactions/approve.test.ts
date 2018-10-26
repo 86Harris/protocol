@@ -14,7 +14,7 @@ beforeAll(async () => {
   shared.token = await getToken(shared.address);
 });
 
-test('transfer', async () => {
+test('approve', async () => {
   const environment = getGlobalEnvironment();
   const accounts = await environment.eth.getAccounts();
   const howMuch = createQuantity(shared.token, '1000000000000000000');
