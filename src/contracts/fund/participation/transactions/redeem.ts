@@ -1,16 +1,6 @@
-import {
-  transactionFactory,
-  GuardFunction,
-  PostProcessFunction,
-  getContract,
-} from '~/utils/solidity';
+import { transactionFactory } from '~/utils/solidity';
 import { ensure } from '~/utils/guards';
-import { getRequest } from '../calls/getRequest';
-import {
-  QuantityInterface,
-  createQuantity,
-  greaterThan,
-} from '@melonproject/token-math/quantity';
+import { createQuantity, greaterThan } from '@melonproject/token-math/quantity';
 import { Contracts } from '~/Contracts';
 import { getToken, balanceOf } from '~/contracts/dependencies/token';
 import { getHub, getSettings, ensureIsNotShutDown } from '../../hub';
@@ -35,11 +25,11 @@ const postProcess = async (receipt, params, contractAddress, environment) => {
   const hub = await getHub(contractAddress, environment);
   const settings = await getSettings(hub, environment);
   const fundToken = await getToken(settings.sharesAddress, environment);
-  console.log(receipt);
+
   return {
     shareQuantity: createQuantity(
       fundToken,
-      receipt.events.SuccessFulRedemption.returnValues.quantity,
+      receipt.events.SuccessfulRedemption.returnValues.quantity,
     ),
   };
 };
