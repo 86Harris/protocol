@@ -23,22 +23,19 @@ import { ensureFundOwner } from '~/contracts/fund/trading/guards/ensureFundOwner
 export type MakeOasisDexOrderResult = any;
 
 export interface MakeOasisDexOrderArgs {
-  maker: Address;
-  makerAssetSymbol: string;
-  takerAssetSymbol: string;
   makerQuantity: QuantityInterface;
   takerQuantity: QuantityInterface;
 }
 
 const guard: GuardFunction<MakeOasisDexOrderArgs> = async (
-  { maker, makerAssetSymbol, takerAssetSymbol, makerQuantity, takerQuantity },
+  { makerQuantity, takerQuantity },
   contractAddress,
   environment = getGlobalEnvironment(),
 ) => {
   const hubAddress = await getHub(contractAddress, environment);
   const { vaultAddress } = await getSettings(hubAddress);
 
-  const minBalance = createQuantity(makerAssetSymbol, makerQuantity.quantity);
+  const minBalance = makerQuantity;
   ensureSufficientBalance(minBalance, vaultAddress, environment);
 
   ensureFundOwner(contractAddress, environment);
@@ -62,7 +59,7 @@ const guard: GuardFunction<MakeOasisDexOrderArgs> = async (
 };
 
 const prepareArgs: PrepareArgsFunction<MakeOasisDexOrderArgs> = async (
-  { maker, makerAssetSymbol, takerAssetSymbol, makerQuantity, takerQuantity },
+  { makerQuantity, takerQuantity },
   contractAddress,
   environment = getGlobalEnvironment(),
 ) => {
@@ -82,10 +79,10 @@ const prepareArgs: PrepareArgsFunction<MakeOasisDexOrderArgs> = async (
   return {
     exchangeIndex,
     method,
-    maker,
+    maker: contractAddress,
     taker: '0x0000000000000000000000000000000000000000',
-    makerAssetSymbol,
-    takerAssetSymbol,
+    makerAssetSymbol: makerQuantity.token.address,
+    takerAssetSymbol: takerQuantity.token.address,
     feeRecipient: '0x0000000000000000000000000000000000000000',
     senderAddress: '0x0000000000000000000000000000000000000000',
     makerQuantity,
