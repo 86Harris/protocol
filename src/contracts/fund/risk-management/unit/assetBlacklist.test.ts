@@ -6,15 +6,11 @@ import { randomAddress } from '~/utils/helpers';
 import { emptyAddress } from '~/utils/constants';
 import * as Web3Utils from 'web3-utils';
 
-let shared: any = {};
+const shared: any = {};
 
 beforeAll(async () => {
   shared.env = await initTestEnvironment();
-  shared = Object.assign(shared, await deployMockSystem());
   shared.user = shared.env.wallet.address;
-  await shared.version.methods
-    .setIsFund(shared.participation.options.address)
-    .send({ from: shared.user });
   shared.opts = { from: shared.user, gas: 8000000 };
   shared.testBlacklist = Web3Utils.sha3('func()').substring(0, 10);
   shared.assetArray = [
