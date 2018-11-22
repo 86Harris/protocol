@@ -80,15 +80,15 @@ const prepareArgs: PrepareArgsFunction<MakeOasisDexOrderArgs> = async (
   return {
     exchangeIndex,
     method:
-      'makeOrder(address,address[6],uint256[8],bytes32,bytes,bytes,bytes)', // update if function signature changes
+      'makeOrder(address,address[6],uint256[8],bytes32,bytes,bytes,bytes)', // update when function signature changes
     maker: contractAddress,
     taker: '0x0000000000000000000000000000000000000000',
     makerAsset: makerQuantity.token.address,
     takerAsset: takerQuantity.token.address,
     feeRecipient: '0x0000000000000000000000000000000000000000',
     senderAddress: '0x0000000000000000000000000000000000000000',
-    makerQuantity,
-    takerQuantity,
+    makerQuantity: makerQuantity.quantity,
+    takerQuantity: takerQuantity.quantity,
     makerFee: '0',
     takerFee: '0',
     timestamp: '0',
