@@ -20,7 +20,7 @@ import { ensureSufficientBalance } from '~/contracts/dependencies/token/guards/e
 import { FunctionSignatures } from '../utils/FunctionSignatures';
 
 // The order needs to be signed by the manager
-interface Make0xOrderArgs {
+export interface Make0xOrderArgs {
   signedOrder: SignedOrder;
 }
 
