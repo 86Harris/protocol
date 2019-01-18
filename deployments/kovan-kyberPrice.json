@@ -1,42 +1,42 @@
 {
   "meta": {
     "deployer": "0x00360d2b7D240Ec0643B6D819ba81A09e40E5bCd",
-    "timestamp": "2019-01-17T14:28:46.659Z",
+    "timestamp": "2019-01-18T15:52:33.783Z",
     "track": "kyberPrice",
-    "version": "0.9.3",
+    "version": "0.9.4",
     "chain": 42,
-    "description": "Add functions to track engine activity"
+    "description": "Add fees"
   },
   "melonContracts": {
-    "priceSource": "0xf46B710ecFFf72e5Fd7C7B4a64f74793a35F3c20",
+    "priceSource": "0x4fcedBdF6464a8F9cbb629C4e4dc5787cAeFDdb8",
     "adapters": {
-      "ethfinexAdapter": "0xad06e9a3cd5192cB7f41827Ac42A14508640418b",
-      "kyberAdapter": "0x3eCCDffD9C7dE76367Ce346fd614a13F099A8Fa4",
-      "matchingMarketAdapter": "0x19a0dfb1Cd5CE81747837E3A787A120926C5fa73",
-      "matchingMarketAccessor": "0x6A2A3df9F44cB22E1A1d61AAfEec477f774A53B9",
-      "zeroExAdapter": "0x2b030d544Ca453F1b110CbdA696Fb0746A29d921"
+      "ethfinexAdapter": "0x71498864B71f0D8a6B7036ACe723b49fFCF6A89F",
+      "kyberAdapter": "0xe8Ce8838a0ea04b8DB4B6D5E322658D6420f2f2f",
+      "matchingMarketAdapter": "0x4bFA10B4230B0f333Dc12b49748a3C6a65b018E5",
+      "matchingMarketAccessor": "0x4dB10Fa924098979919cf52C65eeE1F5496476D7",
+      "zeroExAdapter": "0xd41319beE677BE37e5A82034343B6781f573422c"
     },
     "policies": {
-      "priceTolerance": "0xFCA6CdD9D702171ffBA6366E7148525dD3837F12",
-      "userWhitelist": "0xe207c89e012AFa91bef0592b675a3baAecF5ceC8"
+      "priceTolerance": "0x7601b57d35F8Ff6E53fC297aE495528E83dfF02C",
+      "userWhitelist": "0xd91F90eB114B4442bB7E245fA20Dd42e5950C880"
     },
     "fees": {
-      "managementFee": "0xCEEcA84957f77D28e621F683e7CDfc3F4bbdaEdC",
-      "performanceFee": "0xb021a9879327641DEc3BDF6Dd75cE3d9A0bf7719"
+      "managementFee": "0xc24A79a6648B947067c2c79166fF3f86ad655D71",
+      "performanceFee": "0xe164c84eb8c048611D7C18DC33F35b06A3c8758b"
     },
     "factories": {
-      "accountingFactory": "0xB4126575f2149B2C0E4f071E6eE5bafB513C1bDb",
-      "feeManagerFactory": "0x802A7BeA6f4143775DcA9745Fd0F700f411E1efb",
-      "participationFactory": "0x6eA22F62Bd62eF4c762CdF542253f8907C214115",
-      "policyManagerFactory": "0x2A2d4A5dAaBd2219798570be373902E652A3Ecd2",
-      "sharesFactory": "0x7470F39Ff2b76b4777abAb83d50D53fB3b4BA58F",
-      "tradingFactory": "0xa05b2d77F4cB4C74387cf0cE40069A3F17892410",
-      "vaultFactory": "0x852173476dC4B3D86E1D572141C90e39273Ea99c"
+      "accountingFactory": "0xdD227b60cf994c7e2012F863fB3C8D4AA1872Da0",
+      "feeManagerFactory": "0xCA2ED6B09a953E39C8c71C56b52B683E9f444B8D",
+      "participationFactory": "0xe8EA0594F0379C76bBfFEFc7865c6690e38F2dD1",
+      "policyManagerFactory": "0x41Ace633f9c267EF882f6C72684bc5b15bCA3eC2",
+      "sharesFactory": "0x76E65081DC719624d153853DeD6825a8C5425872",
+      "tradingFactory": "0xcd159890fC14CBA07055F9adcEb00Ad41495FBbf",
+      "vaultFactory": "0x7C4f49f2E4AE178a7151a69d8A08552A32b6019f"
     },
-    "engine": "0x62779Ad477d9aC6acb2e7a5380FC73d3a3181B34",
-    "registry": "0x01fDeD1B8Bc80d908ADf34Dc84680Bc42Add0487",
-    "version": "0xf487931eC537fA05762F460565550d2E57349eDF",
-    "ranking": "0x1dd3Fa4246d3675cB444378b65b81ac825AbDf5B"
+    "engine": "0x2bc91ee7bBA9C481734482918a68c340c567A90E",
+    "registry": "0xCa9ba981Ce18A5Ec6e387df037f22a3567C3BAf5",
+    "version": "0x897eB0103eA5085B3623492eed8102E0B7660640",
+    "ranking": "0xdfbb93732a58db89646560D04Bd0fb85e333FBBa"
   },
   "thirdPartyContracts": {
     "exchanges": {
@@ -155,22 +155,22 @@
   },
   "exchangeConfigs": {
     "MatchingMarket": {
-      "adapter": "0x19a0dfb1Cd5CE81747837E3A787A120926C5fa73",
+      "adapter": "0x4bFA10B4230B0f333Dc12b49748a3C6a65b018E5",
       "exchange": "0xbED692938E714Da2a1d5407E5D99658F7D4c8079",
       "takesCustody": true
     },
     "KyberNetwork": {
-      "adapter": "0x3eCCDffD9C7dE76367Ce346fd614a13F099A8Fa4",
+      "adapter": "0xe8Ce8838a0ea04b8DB4B6D5E322658D6420f2f2f",
       "exchange": "0x7e6b8b9510D71BF8EF0f893902EbB9C865eEF4Df",
       "takesCustody": false
     },
     "ZeroEx": {
-      "adapter": "0x2b030d544Ca453F1b110CbdA696Fb0746A29d921",
+      "adapter": "0xd41319beE677BE37e5A82034343B6781f573422c",
       "exchange": "0x35dd2932454449b14cee11a94d3674a936d5d7b2",
       "takesCustody": false
     },
     "Ethfinex": {
-      "adapter": "0xad06e9a3cd5192cB7f41827Ac42A14508640418b",
+      "adapter": "0x71498864B71f0D8a6B7036ACe723b49fFCF6A89F",
       "exchange": "0x77ac83FaA57974CDb6f7a130DF50de3fe0792673",
       "takesCustody": true
     }
