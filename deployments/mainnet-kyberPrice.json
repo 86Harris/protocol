@@ -1,14 +1,14 @@
 {
   "meta": {
     "deployer": "0x0d580ae50B58fe08514dEAB4e38c0DFdB0D30adC",
-    "timestamp": "2019-01-29T21:46:41.063Z",
+    "timestamp": "2019-02-14T21:46:41.063Z",
     "track": "kyberPrice",
-    "version": "0.9.21",
+    "version": "0.9.34",
     "chain": 1,
-    "description": "Test mainnet deployment"
+    "description": "Test mainnet deployment (#3)"
   },
   "melonContracts": {
-    "priceSource": "0xf825Bc8A15B0544A3CFcB01A0e7248Db6e784aB2",
+    "priceSource": "0x5E4C8f1E22E9D71A5DFc23f8ff8E3415e3196dcC",
     "adapters": {
       "ethfinexAdapter": "0x01C1E7D4fDEa728f75aFc9eDE1d85b00E8d79184",
       "kyberAdapter": "0x469adD0f8447d1f6c114076131929B87f7700F89",
