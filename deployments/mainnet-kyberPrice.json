@@ -1,9 +1,9 @@
 {
   "meta": {
     "deployer": "0x0d580ae50B58fe08514dEAB4e38c0DFdB0D30adC",
-    "timestamp": "2019-02-23T17:29:36.032Z",
+    "timestamp": "2019-02-23T23:31:19.899Z",
     "track": "kyberPrice",
-    "version": "0.9.42",
+    "version": "0.9.43",
     "chain": 1,
     "description": "Mainnet deployment v1.0"
   },
@@ -28,7 +28,7 @@
     "factories": {
       "accountingFactory": "0xeA41FD17121AAC5c79717C8528ce66a8e143e0c8",
       "feeManagerFactory": "0xCB9CC04622ebb6D751E3516503Bc5418d980Ef13",
-      "participationFactory": "0x8Bc6D1E6fB59be59db7FA3dd61eFA9353F3de296",
+      "participationFactory": "0xA48227baEa91825c23b2A38B0A90CE2e2ae59987",
       "policyManagerFactory": "0xe06835e09Dd3eB24433252a77Ef573E022FcfB0b",
       "sharesFactory": "0xC563Fb444441fd73431384006e7A81955c0d4F89",
       "tradingFactory": "0xe2c3fe25336eE3bD71dcA3380b7423a3bDef3d8C",
@@ -37,7 +37,7 @@
     "engine": "0xCbb801141a1704DBE5B4a6224033CFae80c4b336",
     "slowEngine": "0x7CaEc96607c5c7190d63B5A650E7CE34472352f5",
     "registry": "0x1Bfd21f7db126a5966d2C09492676807a68859Ba",
-    "version": "0x07Ed984B46fF6789ba30b75B5f4690B9f15464d4",
+    "version": "0xf1D376dB5ed16d183a962eaa719A58773fBa5dFF",
     "ranking": "0xE237Cb73dF19FC8dD0370e4524420a1f62BFd089"
   },
   "thirdPartyContracts": {
@@ -145,7 +145,7 @@
     },
     "MelonEngine": {
       "adapter": "0xF31D358eFD7B80A6733BCb850bd49BFCBEC1428A",
-      "exchange": "0x7CaEc96607c5c7190d63B5A650E7CE34472352f5",
+      "exchange": "0xCbb801141a1704DBE5B4a6224033CFae80c4b336",
       "takesCustody": false
     }
   }
