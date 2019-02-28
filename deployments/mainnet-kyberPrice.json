@@ -1,11 +1,11 @@
 {
   "meta": {
     "deployer": "0x0d580ae50B58fe08514dEAB4e38c0DFdB0D30adC",
-    "timestamp": "2019-02-26T17:59:35.271Z",
+    "timestamp": "2019-02-28T17:59:35.271Z",
     "track": "kyberPrice",
-    "version": "0.9.44",
+    "version": "1.0.1",
     "chain": 1,
-    "description": "Mainnet deployment v1.0 with a clean fund factory"
+    "description": "Mainnet deployment v1.0 with new assets registered"
   },
   "melonContracts": {
     "priceSource": "0x4559DDD9E0a567bD8AB071ac106C1bC2d0C0b6Ef",
@@ -118,6 +118,20 @@
         "symbol": "KNC",
         "decimals": 18,
         "reserveMin": 930101522997154300000
+      },
+      {
+        "address": "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+        "name": "USD Coin",
+        "symbol": "USDC",
+        "decimals": 6,
+        "reserveMin": 136107584
+      },
+      {
+        "address": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+        "name": "Wrapped BTC",
+        "symbol": "WBTC",
+        "decimals": 8,
+        "reserveMin": 3542743
       }
     ]
   },
