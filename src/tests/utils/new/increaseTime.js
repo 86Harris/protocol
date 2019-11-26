@@ -1,35 +1,12 @@
 const web3 = require('../../../../new/deploy/get-web3');
 
-// TODO: make work with web3 2.0
-export const increaseTime = async seconds => {
-  await new Promise((resolve, reject) => {
-    web3.eth.currentProvider.send(
-      {
-        id: new Date().getSeconds(),
-        jsonrpc: '2.0',
-        method: 'evm_increaseTime',
-        params: [seconds],
-      },
-      (err, response) => {
-        if (err) reject(err);
-        else resolve(response);
-      },
-    );
-  });
-  return new Promise((resolve, reject) => {
-    web3.eth.currentProvider.send(
-      {
-        id: new Date().getSeconds(),
-        jsonrpc: '2.0',
-        method: 'evm_mine',
-        params: [],
-      },
-      (err, response) => {
-        if (err) reject(err);
-        else resolve(response);
-      },
-    );
-  });
-};
+const mine = async () => {
+  await web3.eth.currentProvider.send('evm_mine', []);
+}
 
-module.exports = increaseTime;
+const increaseTime = async seconds => {
+  await web3.eth.currentProvider.send('evm_increaseTime', [seconds]);
+  await mine();
+}
+
+module.exports = {increaseTime, mine};
