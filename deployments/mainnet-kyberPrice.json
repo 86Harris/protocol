@@ -1,14 +1,14 @@
 {
   "meta": {
     "deployer": "0x0d580ae50B58fe08514dEAB4e38c0DFdB0D30adC",
-    "timestamp": "2019-07-18T15:52:12.132Z",
+    "timestamp": "2020-01-08T12:52:10.132Z",
     "track": "kyberPrice",
-    "version": "1.0.9",
+    "version": "1.0.12",
     "chain": 1,
-    "description": "Upgrade 0x addresses"
+    "description": "Fix pricefeed bug"
   },
   "melonContracts": {
-    "priceSource": "0x4559DDD9E0a567bD8AB071ac106C1bC2d0C0b6Ef",
+    "priceSource": "0x05a985173C1D0eD9F401F34DcbEc226DDE61fd93",
     "adapters": {
       "ethfinexAdapter": "0x48525A3DD8E3cd655B21340c5474402Aa6247b85",
       "kyberAdapter": "0x8CB3E810027d97BE5E890257338b9Cc755dE9c67",
