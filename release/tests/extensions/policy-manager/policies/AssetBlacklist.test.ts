@@ -2,8 +2,13 @@ import { constants, utils } from 'ethers';
 import { BuidlerProvider, randomAddress } from '@crestproject/crestproject';
 import { assertEvent } from '@melonproject/utils';
 import { defaultTestDeployment } from '../../../../';
-import { AssetBlacklist } from '../../../../utils/contracts';
-import { assetBlacklistArgs, validateRulePreCoIArgs } from '../../../utils';
+import { AssetBlacklist, ComptrollerLib } from '../../../../utils/contracts';
+import {
+  assetBlacklistArgs,
+  policyHooks,
+  policyHookExecutionTimes,
+  validateRulePreCoIArgs,
+} from '../../../utils';
 
 async function snapshot(provider: BuidlerProvider) {
   const { accounts, deployment, config } = await defaultTestDeployment(
@@ -26,12 +31,19 @@ async function snapshotWithStandalonePolicy(provider: BuidlerProvider) {
     EOAPolicyManager,
   );
 
+  const denominationAssetAddress = randomAddress();
+  const mockComptrollerProxy = await ComptrollerLib.mock(config.deployer);
+  await mockComptrollerProxy.getDenominationAsset.returns(
+    denominationAssetAddress,
+  );
+
   return {
     accounts: remainingAccounts,
     assetBlacklist,
     blacklistedAssets: [randomAddress(), randomAddress()],
-    comptrollerProxy: randomAddress(),
+    denominationAssetAddress,
     EOAPolicyManager,
+    mockComptrollerProxy,
   };
 }
 
@@ -42,23 +54,23 @@ async function snapshotWithConfiguredStandalonePolicy(
     accounts,
     assetBlacklist,
     blacklistedAssets,
-    comptrollerProxy,
+    mockComptrollerProxy,
     EOAPolicyManager,
   } = await provider.snapshot(snapshotWithStandalonePolicy);
 
   const permissionedAssetBlacklist = assetBlacklist.connect(EOAPolicyManager);
   const assetBlacklistConfig = await assetBlacklistArgs(blacklistedAssets);
   await permissionedAssetBlacklist.addFundSettings(
-    comptrollerProxy,
+    mockComptrollerProxy,
     assetBlacklistConfig,
   );
 
   return {
     accounts,
     assetBlacklist: permissionedAssetBlacklist,
-    comptrollerProxy,
     blacklistedAssets,
     EOAPolicyManager,
+    mockComptrollerProxy,
   };
 }
 
@@ -70,6 +82,14 @@ describe('constructor', () => {
 
     const getPolicyManagerCall = assetBlacklist.getPolicyManager();
     await expect(getPolicyManagerCall).resolves.toBe(policyManager.address);
+
+    const policyHookCall = assetBlacklist.policyHook();
+    await expect(policyHookCall).resolves.toBe(policyHooks.CallOnIntegration);
+
+    const policyHookExecutionTimeCall = assetBlacklist.policyHookExecutionTime();
+    await expect(policyHookExecutionTimeCall).resolves.toBe(
+      policyHookExecutionTimes.Pre,
+    );
   });
 });
 
@@ -78,12 +98,12 @@ describe('addFundSettings', () => {
     const {
       assetBlacklist,
       blacklistedAssets,
-      comptrollerProxy,
+      mockComptrollerProxy,
     } = await provider.snapshot(snapshotWithStandalonePolicy);
 
     const assetBlacklistConfig = await assetBlacklistArgs(blacklistedAssets);
     const addFundSettingsTx = assetBlacklist.addFundSettings(
-      comptrollerProxy,
+      mockComptrollerProxy,
       assetBlacklistConfig,
     );
 
@@ -92,26 +112,48 @@ describe('addFundSettings', () => {
     );
   });
 
+  it('does not allow the denomination asset to be blacklisted', async () => {
+    const {
+      assetBlacklist,
+      blacklistedAssets,
+      denominationAssetAddress,
+      mockComptrollerProxy,
+      EOAPolicyManager,
+    } = await provider.snapshot(snapshotWithStandalonePolicy);
+
+    const assetBlacklistConfig = await assetBlacklistArgs([
+      ...blacklistedAssets,
+      denominationAssetAddress,
+    ]);
+    const addFundSettingsTx = assetBlacklist
+      .connect(EOAPolicyManager)
+      .addFundSettings(mockComptrollerProxy, assetBlacklistConfig);
+
+    await expect(addFundSettingsTx).rejects.toBeRevertedWith(
+      'cannot blacklist denominationAsset',
+    );
+  });
+
   it('sets initial config values for fund and fires events', async () => {
     const {
       assetBlacklist,
       blacklistedAssets,
-      comptrollerProxy,
+      mockComptrollerProxy,
       EOAPolicyManager,
     } = await provider.snapshot(snapshotWithStandalonePolicy);
 
     const assetBlacklistConfig = await assetBlacklistArgs(blacklistedAssets);
     const addFundSettingsTx = assetBlacklist
       .connect(EOAPolicyManager)
-      .addFundSettings(comptrollerProxy, assetBlacklistConfig);
+      .addFundSettings(mockComptrollerProxy, assetBlacklistConfig);
 
     // List should be the blacklisted assets
-    const getListCall = assetBlacklist.getList(comptrollerProxy);
+    const getListCall = assetBlacklist.getList(mockComptrollerProxy);
     await expect(getListCall).resolves.toMatchObject(blacklistedAssets);
 
     // Assert the AddressesAdded event was emitted
-    assertEvent(addFundSettingsTx, 'AddressesAdded', {
-      comptrollerProxy,
+    await assertEvent(addFundSettingsTx, 'AddressesAdded', {
+      comptrollerProxy: mockComptrollerProxy.address,
       items: blacklistedAssets,
     });
   });
@@ -138,7 +180,7 @@ describe('validateRule', () => {
     const {
       assetBlacklist,
       blacklistedAssets,
-      comptrollerProxy,
+      mockComptrollerProxy,
     } = await provider.snapshot(snapshotWithConfiguredStandalonePolicy);
 
     // Only the incoming assets arg matters for this policy
@@ -150,15 +192,14 @@ describe('validateRule', () => {
       [],
       [],
     );
-    const validateRuleCall = assetBlacklist.validateRule(
-      comptrollerProxy,
-      preCoIArgs,
-    );
-    expect(validateRuleCall).resolves.toBeFalsy();
+    const validateRuleCall = assetBlacklist.validateRule
+      .args(mockComptrollerProxy, preCoIArgs)
+      .call();
+    await expect(validateRuleCall).resolves.toBeFalsy();
   });
 
   it('returns true if an asset is not in the blacklist', async () => {
-    const { assetBlacklist, comptrollerProxy } = await provider.snapshot(
+    const { assetBlacklist, mockComptrollerProxy } = await provider.snapshot(
       snapshotWithConfiguredStandalonePolicy,
     );
 
@@ -171,10 +212,9 @@ describe('validateRule', () => {
       [],
       [],
     );
-    const validateRuleCall = assetBlacklist.validateRule(
-      comptrollerProxy,
-      preCoIArgs,
-    );
-    expect(validateRuleCall).resolves.toBeTruthy();
+    const validateRuleCall = assetBlacklist.validateRule
+      .args(mockComptrollerProxy, preCoIArgs)
+      .call();
+    await expect(validateRuleCall).resolves.toBeTruthy();
   });
 });
