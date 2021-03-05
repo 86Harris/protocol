@@ -14,5 +14,7 @@ pragma solidity 0.6.12;
 /// @title ICurveAddressProvider interface
 /// @author Enzyme Council <security@enzyme.finance>
 interface ICurveAddressProvider {
+    function get_address(uint256) external view returns (address);
+
     function get_registry() external view returns (address);
 }
