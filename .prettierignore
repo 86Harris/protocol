@@ -3,3 +3,4 @@ artifacts/
 codegen/
 cache/
 dist/
+deployments/
