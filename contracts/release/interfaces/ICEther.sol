@@ -16,4 +16,6 @@ pragma solidity ^0.6.12;
 /// @notice Minimal interface for interactions with Compound Ether
 interface ICEther {
     function mint() external payable;
+
+    function repayBorrow() external payable;
 }
