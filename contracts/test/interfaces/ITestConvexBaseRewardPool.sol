@@ -12,5 +12,7 @@ pragma solidity 0.6.12;
 /// @title ITestConvexBaseRewardPool Interface
 /// @author Enzyme Council <security@enzyme.finance>
 interface ITestConvexBaseRewardPool {
+    function extraRewards(uint256 _index) external view returns (address rewardToken_);
+
     function stakeFor(address _for, uint256 _amount) external returns (bool success_);
 }
