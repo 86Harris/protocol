@@ -12,10 +12,19 @@ const fn: DeployFunction = async function (hre) {
 
   const deployer = (await getSigners())[0];
   const config = await loadConfig(hre);
+
+  const aaveV2ATokenListOwner = await get('AaveV2ATokenListOwner');
+  const addressListRegistry = await get('AddressListRegistry');
   const integrationManager = await get('IntegrationManager');
 
   await deploy('AaveV2Adapter', {
-    args: [integrationManager.address, config.aaveV2.lendingPool] as AaveV2AdapterArgs,
+    args: [
+      integrationManager.address,
+      addressListRegistry.address,
+      aaveV2ATokenListOwner.linkedData.listId,
+      aaveV2ATokenListOwner.address,
+      config.aaveV2.lendingPool,
+    ] as AaveV2AdapterArgs,
     from: deployer.address,
     linkedData: {
       nonSlippageAdapter: true,
@@ -27,7 +36,7 @@ const fn: DeployFunction = async function (hre) {
 };
 
 fn.tags = ['Release', 'Adapters', 'AaveV2Adapter'];
-fn.dependencies = ['Config', 'IntegrationManager'];
+fn.dependencies = ['AaveV2ATokenListOwner', 'AddressListRegistry', 'Config', 'IntegrationManager'];
 
 fn.skip = async (hre) => {
   const chain = await hre.getChainId();
