@@ -23,5 +23,5 @@ abstract contract MapleLiquidityPositionLibBase1 {
 
     event UsedLendingPoolRemoved(address indexed lendingPool);
 
-    address[] internal usedLendingPools;
+    address[] internal usedLendingPoolsV1;
 }
