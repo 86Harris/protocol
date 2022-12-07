@@ -14,5 +14,9 @@ pragma solidity 0.6.12;
 /// @title IMapleV2PoolManager Interface
 /// @author Enzyme Council <security@enzyme.finance>
 interface IMapleV2PoolManager {
+    function factory() external view returns (address factory_);
+
+    function pool() external view returns (address pool_);
+
     function withdrawalManager() external view returns (address withdrawalManager_);
 }
