@@ -2,11 +2,11 @@ import { sameAddress } from '@enzymefinance/ethers';
 import type { ComptrollerLib, ExternalPositionManager, VaultLib } from '@enzymefinance/protocol';
 import {
   ETH_ADDRESS,
+  ITestSolvV2ConvertibleManualPriceOracle,
   ITestSolvV2ConvertiblePool,
+  ITestSolvV2ConvertiblePriceOracleManager,
   ITestSolvV2ConvertibleVoucher,
   ITestSolvV2InitialConvertibleOfferingMarket,
-  ITestSolvV2ManualPriceOracle,
-  ITestSolvV2PriceOracleManager,
   ITestStandardToken,
   ONE_DAY_IN_SECONDS,
   ONE_HOUR_IN_SECONDS,
@@ -101,11 +101,11 @@ beforeEach(async () => {
 
   solvDeployer = await impersonateSigner({ provider, signerAddress: fork.config.solvFinanceV2.deployer });
   initialConvertibleOfferingMarket = new ITestSolvV2InitialConvertibleOfferingMarket(
-    fork.config.solvFinanceV2.initialConvertibleOfferingMarket,
+    fork.config.solvFinanceV2.convertibles.initialOfferingMarket,
     solvDeployer,
   );
-  voucherPool = new ITestSolvV2ConvertiblePool(fork.config.solvFinanceV2.convertibles.usf.pool, solvDeployer);
-  voucher = new ITestSolvV2ConvertibleVoucher(fork.config.solvFinanceV2.convertibles.usf.voucher, provider);
+  voucherPool = new ITestSolvV2ConvertiblePool(fork.config.solvFinanceV2.convertibles.vouchers.usf.pool, solvDeployer);
+  voucher = new ITestSolvV2ConvertibleVoucher(fork.config.solvFinanceV2.convertibles.vouchers.usf.voucher, provider);
 
   // Seed the vaultProxy with underlying and currency, and buyer with currency
   const underlyingAmount = underlyingUnit.mul(100_000);
@@ -459,11 +459,14 @@ describe('Actions.Withdraw', () => {
     await provider.send('evm_mine', []);
 
     // Update Oracle
-    const oracleManager = new ITestSolvV2PriceOracleManager(fork.config.solvFinanceV2.priceOracleManager, solvDeployer);
-    await oracleManager._setVoucherOracle(voucher, fork.config.solvFinanceV2.manualPriceOracle);
+    const oracleManager = new ITestSolvV2ConvertiblePriceOracleManager(
+      fork.config.solvFinanceV2.convertibles.priceOracleManager,
+      solvDeployer,
+    );
+    await oracleManager._setVoucherOracle(voucher, fork.config.solvFinanceV2.convertibles.manualPriceOracle);
 
-    const manualPriceOracle = new ITestSolvV2ManualPriceOracle(
-      fork.config.solvFinanceV2.manualPriceOracle,
+    const manualPriceOracle = new ITestSolvV2ConvertibleManualPriceOracle(
+      fork.config.solvFinanceV2.convertibles.manualPriceOracle,
       solvDeployer,
     );
 
@@ -537,11 +540,14 @@ describe('Actions.Withdraw', () => {
     await provider.send('evm_increaseTime', [timeToMaturity]);
 
     // Update Oracle
-    const oracleManager = new ITestSolvV2PriceOracleManager(fork.config.solvFinanceV2.priceOracleManager, solvDeployer);
-    await oracleManager._setVoucherOracle(voucher, fork.config.solvFinanceV2.manualPriceOracle);
+    const oracleManager = new ITestSolvV2ConvertiblePriceOracleManager(
+      fork.config.solvFinanceV2.convertibles.priceOracleManager,
+      solvDeployer,
+    );
+    await oracleManager._setVoucherOracle(voucher, fork.config.solvFinanceV2.convertibles.manualPriceOracle);
 
-    const manualPriceOracle = new ITestSolvV2ManualPriceOracle(
-      fork.config.solvFinanceV2.manualPriceOracle,
+    const manualPriceOracle = new ITestSolvV2ConvertibleManualPriceOracle(
+      fork.config.solvFinanceV2.convertibles.manualPriceOracle,
       solvDeployer,
     );
 
@@ -596,7 +602,7 @@ describe('multiple voucher issuance', () => {
     });
 
     const voucher2 = new ITestSolvV2ConvertibleVoucher(
-      fork.config.solvFinanceV2.convertibles.perp.voucher,
+      fork.config.solvFinanceV2.convertibles.vouchers.perp.voucher,
       solvDeployer,
     );
 
