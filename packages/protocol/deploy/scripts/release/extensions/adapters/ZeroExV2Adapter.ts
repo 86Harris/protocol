@@ -18,9 +18,9 @@ const fn: DeployFunction = async function (hre) {
   await deploy('ZeroExV2Adapter', {
     args: [
       integrationManager.address,
-      config.zeroex.exchange,
+      config.zeroexV2.exchange,
       fundDeployer.address,
-      config.zeroex.allowedMakers,
+      config.zeroexV2.allowedMakers,
     ] as ZeroExV2AdapterArgs,
     from: deployer.address,
     linkedData: {
