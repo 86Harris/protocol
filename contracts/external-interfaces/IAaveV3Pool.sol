@@ -71,7 +71,21 @@ interface IAaveV3Pool {
         uint256 data;
     }
 
+    function borrow(
+        address _asset,
+        uint256 _amount,
+        uint256 _interestRateMode,
+        uint16 _referralCode,
+        address _onBehalfOf
+    ) external;
+
     function getReserveData(address _asset) external returns (ReserveData memory reserveData_);
+
+    function repay(address _asset, uint256 _amount, uint256 _interestRateMode, address _onBehalfOf) external;
+
+    function setUserEMode(uint8 _categoryId) external;
+
+    function setUserUseReserveAsCollateral(address _asset, bool _useAsCollateral) external;
 
     function supply(address _underlying, uint256 _amount, address _to, uint16 _referralCode) external;
 
