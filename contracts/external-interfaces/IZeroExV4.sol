@@ -51,6 +51,17 @@ interface IZeroExV4 {
         uint256 salt;
     }
 
+    struct OtcOrder {
+        address makerToken;
+        address takerToken;
+        uint128 makerAmount;
+        uint128 takerAmount;
+        address maker;
+        address taker;
+        address txOrigin;
+        uint256 expiryAndNonce;
+    }
+
     struct Signature {
         SignatureType signatureType;
         uint8 v;
@@ -66,4 +77,8 @@ interface IZeroExV4 {
     function fillOrKillRfqOrder(RfqOrder memory _order, Signature memory _signature, uint128 _takerTokenFillAmount)
         external
         returns (uint128 makerTokenFilledAmount_);
+
+    function fillOtcOrder(OtcOrder memory _order, Signature memory _signature, uint128 _takerTokenFillAmount)
+        external
+        returns (uint128 takerTokenFilledAmount_, uint128 makerTokenFilledAmount_);
 }
