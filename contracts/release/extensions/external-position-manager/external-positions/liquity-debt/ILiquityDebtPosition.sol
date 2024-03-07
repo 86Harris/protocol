@@ -20,6 +20,7 @@ interface ILiquityDebtPosition is IExternalPosition {
         RemoveCollateral,
         Borrow,
         RepayBorrow,
-        CloseTrove
+        CloseTrove,
+        ClaimCollateral
     }
 }
