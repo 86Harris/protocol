@@ -17,4 +17,6 @@ import {IAaveV3Pool} from "./IAaveV3Pool.sol";
 
 interface IAaveV3PoolAddressProvider {
     function getPool() external view returns (IAaveV3Pool pool_);
+
+    function getPriceOracle() external view returns (address priceOracleAddress_);
 }
